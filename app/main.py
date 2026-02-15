@@ -58,11 +58,8 @@ def main():
 
     for tool_call in first_choice.message.tool_calls:
         if tool_call.type == "function":
-            function = tool_call.get("function", None)
-            if function:
-                name = tool_call.get("name", None)
-                args = json.loads(tool_call.get("arguments", None))
-                tools[name](**args)
+            if tool_call.function:
+                tools[tool_call.function](**tool_call.function.args)
 
 
 def read(file_path: str):
