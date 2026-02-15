@@ -64,7 +64,8 @@ def main():
 
 def read(file_path: str):
     with open(file_path, "r") as f:
-        return f'"{f.read()}"'
+        print(f.read())
+        return f.read()
 
 
 if __name__ == "__main__":
