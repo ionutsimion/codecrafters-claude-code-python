@@ -52,7 +52,8 @@ def main():
 
     first_choice = choices[0]
 
-    print(first_choice.message.content)
+    if first_choice.message.content:
+        print(first_choice.message.content)
 
     tools = {"Read": read}
 
