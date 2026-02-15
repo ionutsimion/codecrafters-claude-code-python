@@ -1,6 +1,7 @@
 import argparse
 import os
 import sys
+import json
 
 from openai import OpenAI
 
@@ -42,13 +43,32 @@ def main():
         ]
     )
 
-    if not chat.choices or len(chat.choices) == 0:
+    choices = chat.get("choices", None)
+    if not choices or len(chat.choices) == 0:
         raise RuntimeError("no choices in response")
 
     # You can use print statements as follows for debugging, they'll be visible when running tests.
     print("Logs from your program will appear here!", file=sys.stderr)
 
-    print(chat.choices[0].message.content)
+    first_choice = choices[0]
+
+    print(first_choice.message.content)
+
+    tools = {"Read": read}
+    tool_calls = first_choice.get("tool_calls", None)
+    for tool_call in tool_calls:
+        tool_type = tool_call.get("type", None)
+        if tool_type == "function":
+            function = tool_call.get("function", None)
+            if function:
+                name = tool_call.get("name", None)
+                args = json.loads(tool_call.get("arguments", None))
+                tools[name](**args)
+
+
+def read(file_path: str):
+    with open(file_path, "r") as f:
+        return f.read()
 
 
 if __name__ == "__main__":
