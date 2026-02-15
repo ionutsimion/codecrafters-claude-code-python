@@ -58,7 +58,7 @@ def main():
     tools = {"Read": read}
 
     if not first_choice.message.tool_calls or len(first_choice.message.tool_calls) == 0:
-        raise RuntimeError("no tool_calls in response")
+        return 0
 
     tool_call = first_choice.message.tool_calls[0]
     if tool_call.function:
