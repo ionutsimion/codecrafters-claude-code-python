@@ -56,9 +56,8 @@ def main():
 
     tools = {"Read": read}
 
-    for tool_call in first_choice.tools:
-        tool_type = tool_call.get("type", None)
-        if tool_type == "function":
+    for tool_call in first_choice.message.tool_calls:
+        if tool_call.type == "function":
             function = tool_call.get("function", None)
             if function:
                 name = tool_call.get("name", None)
