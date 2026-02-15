@@ -57,7 +57,7 @@ def main():
 
     tools = {"Read": read}
 
-    tool_call = first_choice.message.tool_calls[0]
+    tool_call = first_choice.message.tool_calls
     if tool_call:
         if tool_call.function:
             tools[tool_call.function.name](**json.loads(tool_call.function.arguments))
