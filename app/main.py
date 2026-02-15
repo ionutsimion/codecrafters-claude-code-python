@@ -64,6 +64,8 @@ def main():
     if tool_call.function:
         tools[tool_call.function.name](**json.loads(tool_call.function.arguments))
 
+    return 0
+
 
 def read(file_path: str):
     with open(file_path, "r") as f:
