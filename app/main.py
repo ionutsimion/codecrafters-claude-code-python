@@ -25,12 +25,12 @@ def write(file_path: str, content: str) -> str:
     return "Ok"
 
 
-def bash(command: str) -> list[bytes]:
+def bash(command: str) -> str:
     result = subprocess.run([command], capture_output=True)
     if result.returncode == 0:
-        return result.stdout.splitlines()
+        return result.stdout.decode("utf-8")
 
-    return result.stderr.splitlines()
+    return result.stderr.decode("utf-8")
 
 
 read_tool = {
