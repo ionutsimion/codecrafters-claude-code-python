@@ -73,7 +73,8 @@ def main():
 
         tool_call = choices[0].message.tool_calls[0]
         if tool_call.function:
-            messages.append(tools_mapping[tool_call.function.name](**json.loads(tool_call.function.arguments)))
+            tools_mapping[tool_call.function.name](**json.loads(tool_call.function.arguments))
+            messages.append(choices[0].message)
         else:
             break
 
