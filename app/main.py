@@ -72,7 +72,7 @@ def main():
         if not choices[0].message.tool_calls or len(choices[0].message.tool_calls) == 0:
             break
 
-        tool_call = choices[0].message.tool_calls
+        tool_call = choices[0].message.tool_calls[0]
 
         if tool_call.function:
 
