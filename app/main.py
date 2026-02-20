@@ -10,8 +10,12 @@ BASE_URL = os.getenv("OPENROUTER_BASE_URL", default="https://openrouter.ai/api/v
 
 
 def read(file_path: str):
+    result = None
+
     with open(file_path, "r") as f:
-        print(f.read())
+        result = f.read()
+
+    return result
 
 
 read_tool = {
@@ -46,10 +50,11 @@ def main():
 
     client = OpenAI(api_key=API_KEY, base_url=BASE_URL)
 
+    messages = [{"role": "user", "content": args.p}]
     while True:
         chat = client.chat.completions.create(
             model="anthropic/claude-haiku-4.5",
-            messages=[{"role": "user", "content": args.p}],
+            messages=messages,
             tools=[read_tool]
         )
 
@@ -68,7 +73,7 @@ def main():
 
         tool_call = choices[0].message.tool_calls[0]
         if tool_call.function:
-            tools_mapping[tool_call.function.name](**json.loads(tool_call.function.arguments))
+            messages.append(tools_mapping[tool_call.function.name](**json.loads(tool_call.function.arguments)))
         else:
             break
 
