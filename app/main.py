@@ -18,7 +18,7 @@ class FunctionTool:
             "parameters": {
                 "type": "object",
                 "properties": {},
-                "required": [parameters for parameter, _ in parameters]
+                "required": [parameter for parameter, _ in parameters]
             }
         }
 
