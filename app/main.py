@@ -62,33 +62,30 @@ def main():
         if not choices or len(chat.choices) == 0:
             raise RuntimeError("no choices in response")
 
-        # You can use print statements as follows for debugging, they'll be visible when running tests.
-        print("Logs from your program will appear here!", file=sys.stderr)
+        tool_call = choices[0].message.tool_calls[0]
+
+        messages.append({
+            "role": "assistant",
+            "content": None,
+            "tool_calls": [
+                {
+                    "id": tool_call.id,
+                    "type": "function",
+                    "function": {
+                        "name": tool_call.function.name,
+                        "arguments": tool_call.function.arguments
+                    }
+                }
+            ]
+        })
 
         if not choices[0].message.tool_calls or len(choices[0].message.tool_calls) == 0:
 
             break
 
-        tool_call = choices[0].message.tool_calls[0]
-
         if tool_call.function:
 
             result = tools_mapping[tool_call.function.name](**json.loads(tool_call.function.arguments))
-
-            messages.append({
-                "role": "assistant",
-                "content": None,
-                "tool_calls": [
-                    {
-                        "id": tool_call.id,
-                        "type": "function",
-                        "function": {
-                            "name": tool_call.function.name,
-                            "arguments": tool_call.function.arguments
-                        }
-                    }
-                ]
-            })
 
             messages.append({
                 "role": "tool",
