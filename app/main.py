@@ -99,7 +99,7 @@ def main():
 
             break
 
-    print(messages[-1].get("content"))
+    print(messages[-1]["content"])
 
     return 0
 
