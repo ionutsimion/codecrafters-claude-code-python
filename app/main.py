@@ -97,6 +97,8 @@ def main():
     messages = [{"role": "user", "content": args.p}]
     tools = [tool.definition for tool in function_tools.values()]
 
+    print(tools)
+
     while True:
         chat = client.chat.completions.create(
             model="anthropic/claude-haiku-4.5",
