@@ -12,7 +12,7 @@ BASE_URL = os.getenv("OPENROUTER_BASE_URL", default="https://openrouter.ai/api/v
 class FunctionTool:
     def __init__(self, /, *, name: str, description: str, parameters: list[tuple[str, str]], function):
 
-        self.definition = {
+        self._definition = {
             "name": name,
             "description": description,
             "parameters": {
@@ -23,7 +23,7 @@ class FunctionTool:
         }
 
         for parameter, description in parameters:
-            self.definition.update({
+            self._definition.update({
                 parameter: {
                     "type": "string",
                     "description": description
@@ -34,11 +34,11 @@ class FunctionTool:
 
 
     def definition(self):
-        return self.definition
+        return self._definition
 
 
     def name(self) -> str:
-        return self.definition["name"]
+        return self._definition["name"]
 
 
 def read(file_path: str) -> str:
@@ -95,7 +95,7 @@ def main():
     client = OpenAI(api_key=API_KEY, base_url=BASE_URL)
 
     messages = [{"role": "user", "content": args.p}]
-    tools = [tool.definition for tool in function_tools.values()]
+    tools = [tool.definition() for tool in function_tools.values()]
 
     print(tools)
 
