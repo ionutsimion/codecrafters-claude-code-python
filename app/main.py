@@ -63,23 +63,6 @@ def bash(command: str) -> str:
     return result.stderr.decode("utf-8")
 
 
-function_tools = {
-    "Read": FunctionTool(name="Read",
-                         description="Read and return the content of a file",
-                         parameters=[("file_path", "Path to a file to read")],
-                         function=read),
-    "Write": FunctionTool(name="Write",
-                          description="Write content to a file",
-                          parameters=[("file_path", "Path to the file to write"),
-                                      ("content", "Content to write")],
-                          function=write),
-    "Bash": FunctionTool(name="Bash",
-                         description="Execute a shell command",
-                         parameters=[("command", "Command to execute")],
-                         function=bash)
-}
-
-
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("-p", required=True)
@@ -90,8 +73,24 @@ def main():
 
     client = OpenAI(api_key=API_KEY, base_url=BASE_URL)
 
+    tool_definitions = {
+        "Read": FunctionTool(name="Read",
+                             description="Read and return the content of a file",
+                             parameters=[("file_path", "Path to a file to read")],
+                             function=read),
+        "Write": FunctionTool(name="Write",
+                              description="Write content to a file",
+                              parameters=[("file_path", "Path to the file to write"),
+                                          ("content", "Content to write")],
+                              function=write),
+        "Bash": FunctionTool(name="Bash",
+                             description="Execute a shell command",
+                             parameters=[("command", "Command to execute")],
+                             function=bash)
+    }
+    tools = [tool.definition for tool in tool_definitions.values()]
+
     messages = [{"role": "user", "content": args.p}]
-    tools = [tool.definition for tool in function_tools.values()]
 
     while True:
         chat = client.chat.completions.create(
@@ -104,21 +103,20 @@ def main():
         if not choices or len(chat.choices) == 0:
             raise RuntimeError("no choices in response")
 
-        if not choices[0].message.tool_calls or len(choices[0].message.tool_calls) == 0:
+        message = choices[0].message
+        content = None
+        tool_call = None
+        tool_calls_record = None
 
-            messages.append({
-                "role": "assistant",
-                "content": choices[0].message.content
-            })
+        if not message.tool_calls:
 
-            break
+            content = message.content
 
-        tool_call = choices[0].message.tool_calls[0]
+        else:
 
-        messages.append({
-            "role": "assistant",
-            "content": None,
-            "tool_calls": [
+            tool_call = message.tool_calls[0]
+
+            tool_calls_record = [
                 {
                     "id": tool_call.id,
                     "type": "function",
@@ -128,14 +126,19 @@ def main():
                     }
                 }
             ]
+
+        messages.append({
+            "role": "assistant",
+            "content": content,
+            "tool_calls": tool_calls_record
         })
 
-        if tool_call.function:
+        if tool_call:
 
             messages.append({
                 "role": "tool",
                 "tool_call_id": tool_call.id,
-                "content": function_tools[tool_call.function.name].function(**json.loads(tool_call.function.arguments))
+                "content": tool_definitions[tool_call.function.name].function(**json.loads(tool_call.function.arguments))
             })
 
         else:
