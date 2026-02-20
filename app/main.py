@@ -67,8 +67,6 @@ def main():
 
         if not choices[0].message.tool_calls or len(choices[0].message.tool_calls) == 0:
 
-            print(messages[-1]["content"])
-
             break
 
         tool_call = choices[0].message.tool_calls[0]
@@ -101,6 +99,8 @@ def main():
         else:
 
             break
+
+    print(messages[-1]["content"])
 
     return 0
 
