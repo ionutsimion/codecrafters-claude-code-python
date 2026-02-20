@@ -16,19 +16,15 @@ class FunctionTool:
             "description": description,
             "parameters": {
                 "type": "object",
-                "properties": {
-                    *[
-                        {
-                            parameter: {
-                                "type": "string",
-                                "description": description
-                            }
-                        } for parameter, description in parameters
-                    ]
-                },
+                "properties": {},
                 "required": [parameters for parameter, _ in parameters]
             }
         }
+        for parameter, description in parameters:
+            self.definition.update({parameter: {
+                "type": "string",
+                "description": description
+            }})
         self.function = function
 
 
