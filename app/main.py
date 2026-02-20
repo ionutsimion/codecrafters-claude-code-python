@@ -26,6 +26,7 @@ def write(file_path: str, content: str) -> str:
 
 
 def bash(command: str) -> str:
+    print(command)
     result = subprocess.run(command, capture_output=True)
     if result.returncode == 0:
         return result.stdout.decode("utf-8")
