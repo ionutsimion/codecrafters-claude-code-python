@@ -145,6 +145,7 @@ def main():
 
         if tool_call.function:
 
+            print(tool_call.function.name, tool_call.function.arguments)
             result = tools_mapping[tool_call.function.name](**json.loads(tool_call.function.arguments))
 
             messages.append({
