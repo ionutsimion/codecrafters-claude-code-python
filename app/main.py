@@ -9,8 +9,38 @@ API_KEY = os.getenv("OPENROUTER_API_KEY")
 BASE_URL = os.getenv("OPENROUTER_BASE_URL", default="https://openrouter.ai/api/v1")
 
 
-def read(file_path: str) -> str | None:
-    result = None
+class FunctionTool:
+    def __init__(self, /, *, name: str, description: str, parameters: list[tuple[str, str]], function):
+        self.definition = {
+            "name": name,
+            "description": description,
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    *[
+                        {
+                            parameter: {
+                                "type": "string",
+                                "description": description
+                            }
+                        } for parameter, description in parameters
+                    ]
+                },
+                "required": [parameters for parameter, _ in parameters]
+            }
+        }
+        self.function = function
+
+
+    def definition(self):
+        return self.definition
+
+
+    def name(self) -> str:
+        return self.definition["name"]
+
+
+def read(file_path: str) -> str:
 
     with open(file_path, "r") as f:
         result = f.read()
@@ -19,80 +49,38 @@ def read(file_path: str) -> str | None:
 
 
 def write(file_path: str, content: str) -> str:
+
     with open(file_path, "w") as f:
         f.write(content)
 
-    return "Ok"
+    return content
 
 
 def bash(command: str) -> str:
-    result = subprocess.run(command.split(' '), capture_output=True)
+
+    result = subprocess.run(command.split(), capture_output=True)
+
     if result.returncode == 0:
         return result.stdout.decode("utf-8")
 
     return result.stderr.decode("utf-8")
 
 
-read_tool = {
-    "type": "function",
-    "function": {
-        "name": "Read",
-        "description": "Read and return the content of a file",
-        "parameters": {
-            "type": "object",
-            "properties": {
-                "file_path": {
-                    "type": "string",
-                    "description": "Path to a file to read"
-                }
-            },
-            "required": ["file_path"]
-        }
-    }
+function_tools = {
+    "Read": FunctionTool(name="Read",
+                         description="Read and return the content of a file",
+                         parameters=[("file_path", "Path to a file to read")],
+                         function=read),
+    "Write": FunctionTool(name="Write",
+                          description="Write content to a file",
+                          parameters=[("file_path", "Path to the file to write"),
+                                      ("content", "Content to write")],
+                          function=write),
+    "Bash": FunctionTool(name="Bash",
+                         description="Execute a shell command",
+                         parameters=[("command", "Command to execute")],
+                         function=bash)
 }
-
-write_tool = {
-    "type": "function",
-    "function": {
-        "name": "Write",
-        "description": "Write content to a file",
-        "parameters": {
-            "type": "object",
-            "required": ["file_path", "content"],
-            "properties": {
-                "file_path": {
-                    "type": "string",
-                    "description": "The path of the file to write to"
-                },
-                "content": {
-                    "type": "string",
-                    "description": "The content to write to the file"
-                }
-            }
-        }
-    }
-}
-
-bash_tool = {
-    "type": "function",
-    "function": {
-        "name": "Bash",
-        "description": "Execute a shell command",
-        "parameters": {
-            "type": "object",
-            "required": ["command"],
-            "properties": {
-                "command": {
-                    "type": "string",
-                    "description": "The command to execute"
-                }
-            }
-        }
-    }
-}
-
-
-tools_mapping = {"Read": read, "Write": write, "Bash": bash}
 
 
 def main():
@@ -110,7 +98,7 @@ def main():
         chat = client.chat.completions.create(
             model="anthropic/claude-haiku-4.5",
             messages=messages,
-            tools=[read_tool, write_tool, bash_tool]
+            tools=[tool.definition for tool in function_tools.values()]
         )
 
         choices = chat.choices
@@ -145,7 +133,7 @@ def main():
 
         if tool_call.function:
 
-            result = tools_mapping[tool_call.function.name](**json.loads(tool_call.function.arguments))
+            result = function_tools[tool_call.function.name].function(**json.loads(tool_call.function.arguments))
 
             messages.append({
                 "role": "tool",
