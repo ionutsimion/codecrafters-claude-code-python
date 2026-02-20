@@ -66,8 +66,6 @@ def main():
         # You can use print statements as follows for debugging, they'll be visible when running tests.
         print("Logs from your program will appear here!", file=sys.stderr)
 
-        messages.append(choices[0].message)
-
         if choices[0].message.content:
             print(choices[0].message.content)
 
@@ -76,9 +74,15 @@ def main():
 
         tool_call = choices[0].message.tool_calls[0]
         if tool_call.function:
-            tools_mapping[tool_call.function.name](**json.loads(tool_call.function.arguments))
+            result = tools_mapping[tool_call.function.name](**json.loads(tool_call.function.arguments))
         else:
             break
+
+        messages.append({
+            "role": "tool_call",
+            "tool_call_id": tool_call.id,
+            "content": result
+        })
 
     return 0
 
