@@ -1,6 +1,7 @@
 import argparse
 import os
 import json
+import subprocess
 
 from openai import OpenAI
 
@@ -22,6 +23,14 @@ def write(file_path: str, content: str) -> str:
         f.write(content)
 
     return "Ok"
+
+
+def bash(command: str) -> str:
+    result = subprocess.run(["bash", command], capture_output=True)
+    if result.returncode == 0:
+        return result.stdout.decode("utf-8")
+
+    return result.stderr.decode("utf-8")
 
 
 read_tool = {
@@ -64,8 +73,26 @@ write_tool = {
     }
 }
 
+bash_tool = {
+    "type": "function",
+    "function": {
+        "name": "Bash",
+        "description": "Execute a shell command",
+        "parameters": {
+            "type": "object",
+            "required": ["command"],
+            "properties": {
+                "command": {
+                    "type": "string",
+                    "description": "The command to execute"
+                }
+            }
+        }
+    }
+}
 
-tools_mapping = {"Read": read, "Write": write}
+
+tools_mapping = {"Read": read, "Write": write, "Bash": bash}
 
 
 def main():
