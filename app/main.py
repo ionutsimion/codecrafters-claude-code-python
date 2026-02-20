@@ -110,7 +110,7 @@ def main():
         chat = client.chat.completions.create(
             model="anthropic/claude-haiku-4.5",
             messages=messages,
-            tools=[read_tool, write_tool]
+            tools=[read_tool, write_tool, bash_tool]
         )
 
         choices = chat.choices
