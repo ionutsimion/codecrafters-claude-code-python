@@ -12,7 +12,7 @@ BASE_URL = os.getenv("OPENROUTER_BASE_URL", default="https://openrouter.ai/api/v
 class FunctionTool:
     def __init__(self, /, *, name: str, description: str, parameters: list[tuple[str, str]], function):
 
-        self._definition = {
+        self.definition = {
             "type": "function",
             "function": {
                 "name": name,
@@ -25,7 +25,7 @@ class FunctionTool:
             }
         }
 
-        function_parameters = self._definition["function"]["parameters"]["properties"]
+        function_parameters = self.definition["function"]["parameters"]["properties"]
         for parameter, description in parameters:
             function_parameters.update({
                 parameter: {
@@ -35,14 +35,6 @@ class FunctionTool:
             })
 
         self.function = function
-
-
-    def definition(self):
-        return self._definition
-
-
-    def name(self) -> str:
-        return self._definition["name"]
 
 
 def read(file_path: str) -> str:
@@ -99,7 +91,7 @@ def main():
     client = OpenAI(api_key=API_KEY, base_url=BASE_URL)
 
     messages = [{"role": "user", "content": args.p}]
-    tools = [tool.definition() for tool in function_tools.values()]
+    tools = [tool.definition for tool in function_tools.values()]
 
     while True:
         chat = client.chat.completions.create(
@@ -140,12 +132,10 @@ def main():
 
         if tool_call.function:
 
-            result = function_tools[tool_call.function.name].function(**json.loads(tool_call.function.arguments))
-
             messages.append({
                 "role": "tool",
                 "tool_call_id": tool_call.id,
-                "content": result
+                "content": function_tools[tool_call.function.name].function(**json.loads(tool_call.function.arguments))
             })
 
         else:
