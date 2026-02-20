@@ -66,6 +66,9 @@ def main():
         print("Logs from your program will appear here!", file=sys.stderr)
 
         if not choices[0].message.tool_calls or len(choices[0].message.tool_calls) == 0:
+
+            print(messages[-1]["content"])
+
             break
 
         tool_call = choices[0].message.tool_calls[0]
@@ -96,8 +99,6 @@ def main():
             })
 
         else:
-
-            print(messages[-2]["content"])
 
             break
 
