@@ -23,7 +23,7 @@ class FunctionTool:
         }
 
         for parameter, description in parameters:
-            self._definition.update({
+            self._definition["parameters"].update({
                 parameter: {
                     "type": "string",
                     "description": description
