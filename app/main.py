@@ -97,7 +97,7 @@ def main():
 
         else:
 
-            print(choices[0].message.content)
+            print(messages[-1]["content"])
 
             break
 
