@@ -13,17 +13,21 @@ class FunctionTool:
     def __init__(self, /, *, name: str, description: str, parameters: list[tuple[str, str]], function):
 
         self._definition = {
-            "name": name,
-            "description": description,
-            "parameters": {
-                "type": "object",
-                "properties": {},
-                "required": [parameter for parameter, _ in parameters]
+            "type": "function",
+            "function": {
+                "name": name,
+                "description": description,
+                "parameters": {
+                    "type": "object",
+                    "properties": {},
+                    "required": [parameter for parameter, _ in parameters]
+                }
             }
         }
 
+        function_parameters = self._definition["function"]["parameters"]["properties"]
         for parameter, description in parameters:
-            self._definition["parameters"]["properties"].update({
+            function_parameters.update({
                 parameter: {
                     "type": "string",
                     "description": description
