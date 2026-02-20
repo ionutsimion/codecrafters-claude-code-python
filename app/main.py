@@ -14,7 +14,6 @@ def read(file_path: str):
 
     with open(file_path, "r") as f:
         result = f.read()
-        print(result)
 
     return result
 
@@ -66,9 +65,6 @@ def main():
         # You can use print statements as follows for debugging, they'll be visible when running tests.
         print("Logs from your program will appear here!", file=sys.stderr)
 
-        if choices[0].message.content:
-            print(choices[0].message.content)
-
         if not choices[0].message.tool_calls or len(choices[0].message.tool_calls) == 0:
             break
 
@@ -80,11 +76,28 @@ def main():
 
             messages.append({
                 "role": "assistant",
+                "content": None,
+                "tool_calls": [
+                    {
+                        "id": tool_call.id,
+                        "type": "function",
+                        "function": {
+                            "name": tool_call.function.name,
+                            "arguments": tool_call.function.arguments
+                        }
+                    }
+                ]
+            })
+
+            messages.append({
+                "role": "tool",
                 "tool_call_id": tool_call.id,
                 "content": result
             })
 
         else:
+
+            print(choices[0].message.content)
 
             break
 
