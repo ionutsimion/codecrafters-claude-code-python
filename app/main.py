@@ -72,19 +72,20 @@ def main():
         if not choices[0].message.tool_calls or len(choices[0].message.tool_calls) == 0:
             break
 
-        tool_calls_made = False
-        for tool_call in choices[0].message.tool_calls:
-            if tool_call.function:
-                result = tools_mapping[tool_call.function.name](**json.loads(tool_call.function.arguments))
-                tool_calls_made = True
+        tool_call = choices[0].message.tool_calls
 
-                messages.append({
-                    "role": "tool_call",
-                    "tool_call_id": tool_call.id,
-                    "content": result
-                })
+        if tool_call.function:
 
-        if not tool_calls_made:
+            result = tools_mapping[tool_call.function.name](**json.loads(tool_call.function.arguments))
+
+            messages.append({
+                "role": "assistant",
+                "tool_call_id": tool_call.id,
+                "content": result
+            })
+
+        else:
+
             break
 
     return 0
