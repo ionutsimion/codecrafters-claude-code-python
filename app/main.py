@@ -1,6 +1,5 @@
 import argparse
 import os
-import sys
 import json
 
 from openai import OpenAI
@@ -16,6 +15,11 @@ def read(file_path: str):
         result = f.read()
 
     return result
+
+
+def write(file_path: str, content: str):
+    with open(file_path, "w") as f:
+        f.write(content)
 
 
 read_tool = {
@@ -36,8 +40,30 @@ read_tool = {
     }
 }
 
+write_tool = {
+    "type": "function",
+    "function": {
+        "name": "Write",
+        "description": "Write content to a file",
+        "parameters": {
+            "type": "object",
+            "required": ["file_path", "content"],
+            "properties": {
+                "file_path": {
+                    "type": "string",
+                    "description": "The path of the file to write to"
+                },
+                "content": {
+                    "type": "string",
+                    "description": "The content to write to the file"
+                }
+            }
+        }
+    }
+}
 
-tools_mapping = {"Read": read}
+
+tools_mapping = {"Read": read, "Write": write}
 
 
 def main():
@@ -55,7 +81,7 @@ def main():
         chat = client.chat.completions.create(
             model="anthropic/claude-haiku-4.5",
             messages=messages,
-            tools=[read_tool]
+            tools=[read_tool, write_tool]
         )
 
         choices = chat.choices
