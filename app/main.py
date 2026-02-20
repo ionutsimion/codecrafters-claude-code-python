@@ -97,7 +97,7 @@ def main():
 
         else:
 
-            print(tool_call.message.content)
+            print(messages[-2]["content"])
 
             break
 
