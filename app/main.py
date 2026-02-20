@@ -11,6 +11,7 @@ BASE_URL = os.getenv("OPENROUTER_BASE_URL", default="https://openrouter.ai/api/v
 
 class FunctionTool:
     def __init__(self, /, *, name: str, description: str, parameters: list[tuple[str, str]], function):
+
         self.definition = {
             "name": name,
             "description": description,
@@ -20,11 +21,15 @@ class FunctionTool:
                 "required": [parameters for parameter, _ in parameters]
             }
         }
+
         for parameter, description in parameters:
-            self.definition.update({parameter: {
-                "type": "string",
-                "description": description
-            }})
+            self.definition.update({
+                parameter: {
+                    "type": "string",
+                    "description": description
+                }
+            })
+
         self.function = function
 
 
@@ -90,11 +95,13 @@ def main():
     client = OpenAI(api_key=API_KEY, base_url=BASE_URL)
 
     messages = [{"role": "user", "content": args.p}]
+    tools = [tool.definition for tool in function_tools.values()]
+
     while True:
         chat = client.chat.completions.create(
             model="anthropic/claude-haiku-4.5",
             messages=messages,
-            tools=[tool.definition for tool in function_tools.values()]
+            tools=tools
         )
 
         choices = chat.choices
