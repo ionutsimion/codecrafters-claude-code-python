@@ -46,28 +46,31 @@ def main():
 
     client = OpenAI(api_key=API_KEY, base_url=BASE_URL)
 
-    chat = client.chat.completions.create(
-        model="anthropic/claude-haiku-4.5",
-        messages=[{"role": "user", "content": args.p}],
-        tools=[read_tool]
-    )
+    while True:
+        chat = client.chat.completions.create(
+            model="anthropic/claude-haiku-4.5",
+            messages=[{"role": "user", "content": args.p}],
+            tools=[read_tool]
+        )
 
-    choices = chat.choices
-    if not choices or len(chat.choices) == 0:
-        raise RuntimeError("no choices in response")
+        choices = chat.choices
+        if not choices or len(chat.choices) == 0:
+            raise RuntimeError("no choices in response")
 
-    # You can use print statements as follows for debugging, they'll be visible when running tests.
-    print("Logs from your program will appear here!", file=sys.stderr)
+        # You can use print statements as follows for debugging, they'll be visible when running tests.
+        print("Logs from your program will appear here!", file=sys.stderr)
 
-    if choices[0].message.content:
-        print(choices[0].message.content)
+        if choices[0].message.content:
+            print(choices[0].message.content)
 
-    if not choices[0].message.tool_calls or len(choices[0].message.tool_calls) == 0:
-        return 0
+        if not choices[0].message.tool_calls or len(choices[0].message.tool_calls) == 0:
+            return 0
 
-    tool_call = choices[0].message.tool_calls[0]
-    if tool_call.function:
-        tools_mapping[tool_call.function.name](**json.loads(tool_call.function.arguments))
+        tool_call = choices[0].message.tool_calls[0]
+        if tool_call.function:
+            tools_mapping[tool_call.function.name](**json.loads(tool_call.function.arguments))
+        else:
+            break
 
     return 0
 
