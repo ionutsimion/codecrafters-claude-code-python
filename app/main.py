@@ -8,7 +8,7 @@ API_KEY = os.getenv("OPENROUTER_API_KEY")
 BASE_URL = os.getenv("OPENROUTER_BASE_URL", default="https://openrouter.ai/api/v1")
 
 
-def read(file_path: str):
+def read(file_path: str) -> str | None:
     result = None
 
     with open(file_path, "r") as f:
@@ -17,9 +17,11 @@ def read(file_path: str):
     return result
 
 
-def write(file_path: str, content: str):
+def write(file_path: str, content: str) -> str:
     with open(file_path, "w") as f:
         f.write(content)
+
+    return "Ok"
 
 
 read_tool = {
